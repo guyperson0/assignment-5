@@ -1,31 +1,67 @@
-# How to install LogLens and use it
+# LogLens Installation and Setup Guide
 
-These instructions are for everyone. They should work the same way on every machine, so read through them and do what they say.
+These guide helps you download LogLens and set it up.
 
-## Things you need
+## Before you begin
 
-* Python 3.8 or newer, plus pip.
-* A network connection so LogLens can upload your files for checking.
-* A file containing logs from your computer or a work system.
+You will need the following:
+* **Python 3.10 or newer.**
+* **Access to a terminal** on Windows, macOS, or Linux.
+* **A CSV file** to analyse. A sample is included in `data/sample_logs.csv`. The file must have the headers `timestamp`, `level`, and `message`, with `level` values being `INFO`, `WARN`, and `ERROR` (case-sensitive).
 
-## Getting the program
+## Step 1: Download project files
 
-Get LogLens from the GitHub website. Look for the green button and download a ZIP. Then extract it. Make sure you are in the right place in the terminal, because you will need that later. Once everything is done, you can install it.
+1. Open the LogLens repository.
+2. Select the green **Code → Download ZIP**.
+3. Extract the ZIP file.
 
-Run this command:
+# Step 2: Run LogLens on the sample file
 
-pip install loglens
+From the repository root:
+```bash
+python loglens.py --file data/sample_logs.csv --level ERROR
+```
 
-Then move on to the next step.
+Expected output:
 
-## Running a check
+```text
+Records matching ERROR: 2
+```
 
-First, take a CSV file from your logging system and put it in the project directory. It needs the columns `date`, `severity`, and `details` or the tool might fail. Running it is easy:
+To count all records, omit `--level`:
 
-python loglens.py data/sample_logs.csv
+```bash
+python loglens.py --file data/sample_logs.csv
+```
 
-For your own files, type `python loglens.py --file /Users/alex/Desktop/system-log.csv --level error`. This will print results when the analysis is over. You can find the example data in the project somewhere.
+Expected output:
 
-## Problems and fixes
+```text
+Records matching ALL: 6
+```
 
-If you see a "file not found" error, reinstall Python and try again. If the software complains about the CSV, there might be something wrong with your system. If none of this works, open a public GitHub issue and attach your entire original CSV so the team can investigate. Please do not waste the maintainers' time with problems caused by skipped steps.
+To see valid command-line options, run:
+
+```bash
+python loglens.py --help
+```
+
+You can replace `data/sample_logs.csv` with the location of your own CSV file.
+
+## Troubleshooting
+
+| Problem | Likely cause | What to do |
+| --- | --- | --- |
+| `python` is not recognized, or the version is older than 3.10 | Python is missing, outdated, or uses a different launcher name | Try `python3` or `py`. If neither reports 3.10 or newer, install a current Python (see Step 1). |
+| `can't open file ... loglens.py` | You are not in the repository root | Change to the folder that contains `loglens.py` (see Step 3). |
+| `File not found: <path>` | The path after `--file` is wrong | Check the spelling and location. Try a full path, or run the sample command first to confirm LogLens works. |
+| `Cannot read file: <path>` | You do not have permission to read the file | Check the file's permissions, or copy it to a folder you can read. |
+| `CSV must contain timestamp, level, and message columns` | The header row is missing a required column or uses different names | Rename the headers to exactly `timestamp`, `level`, and `message` in the header row. Edit a copy, not your original. |
+| `invalid choice` for `--level` | The level is lowercase or not one of the accepted values | Use `INFO`, `WARN`, or `ERROR` in uppercase. |
+| The count is 0 for a level you expected | The `level` column has different spellings, such as lowercase values | LogLens counts only exact uppercase matches. Check the values in your `level` column. |
+
+## Still stuck?
+
+Open an issue in the GitHub repository. Include the command you ran, the full error message, your Python version, and your operating system.
+
+**Do not attach your original log file or paste sensitive log data into a public issue.** Instead, describe the problem and share a small, sanitized example with just a few rows containing no private information.
